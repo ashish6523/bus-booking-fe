@@ -1,5 +1,25 @@
-/** API base URL (no trailing slash). Override with Vite env in production. */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:8080'
+/**
+ * API base URL (no trailing slash).
+ * - Local dev: `http://localhost:8080` (default) or your backend URL.
+ * - Vercel + HTTP-only backend: set `VITE_API_BASE_URL=__SAME_ORIGIN__` so requests
+ *   stay on the Vercel origin; `vercel.json` rewrites `/api/*` to your server (avoids
+ *   mixed content: HTTPS page cannot call `http://` APIs directly).
+ */
+const SAME_ORIGIN_SENTINEL = '__SAME_ORIGIN__'
+
+function resolveApiBaseUrl(): string {
+  const raw = import.meta.env.VITE_API_BASE_URL as string | undefined
+  if (raw === undefined) {
+    return 'http://localhost:8080'
+  }
+  const trimmed = raw.trim().replace(/\/$/, '')
+  if (trimmed === '' || trimmed === SAME_ORIGIN_SENTINEL) {
+    return ''
+  }
+  return trimmed
+}
+
+export const API_BASE_URL = resolveApiBaseUrl()
 
 /** Default fare per seat (₹) when backend does not expose pricing on trip DTOs. */
 export const DEFAULT_FARE_PER_SEAT = Number(import.meta.env.VITE_FARE_PER_SEAT ?? 499)
