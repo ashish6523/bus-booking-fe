@@ -7,6 +7,7 @@ import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
 import Stack from '@mui/material/Stack'
 import Link from '@mui/material/Link'
+import { alpha } from '@mui/material/styles'
 import DirectionsBusFilledIcon from '@mui/icons-material/DirectionsBusFilled'
 import { useAuth } from '../auth/useAuth'
 
@@ -21,18 +22,17 @@ export function CustomerLayout() {
       <AppBar
         position="sticky"
         elevation={0}
-        sx={{
-          bgcolor: isHome ? 'transparent' : 'background.paper',
-          color: isHome ? 'primary.contrastText' : 'text.primary',
-          borderBottom: isHome ? 'none' : '1px solid',
+        sx={(theme) => ({
+          // Frosted bar on home so nav stays readable over the hero (light + dark gradient).
+          bgcolor: isHome ? alpha(theme.palette.background.paper, 0.92) : 'background.paper',
+          color: 'text.primary',
+          borderBottom: '1px solid',
           borderColor: 'divider',
-          backdropFilter: isHome ? 'none' : 'blur(8px)',
-        }}
+          backdropFilter: 'blur(10px)',
+        })}
       >
         <Toolbar sx={{ py: 1 }}>
-          <DirectionsBusFilledIcon
-            sx={{ color: isHome ? 'secondary.main' : 'primary.main', mr: 1.5, fontSize: 32 }}
-          />
+          <DirectionsBusFilledIcon sx={{ color: 'primary.main', mr: 1.5, fontSize: 32 }} />
           <Typography variant="h6" component={RouterLink} to="/" sx={{ flexGrow: 1, textDecoration: 'none', color: 'inherit', fontWeight: 800 }}>
             FleetLine
           </Typography>
@@ -44,7 +44,7 @@ export function CustomerLayout() {
             )}
             {!isAuthenticated && (
               <>
-                <Button component={RouterLink} to="/login" color="inherit" size="small" sx={isHome ? { color: 'inherit' } : undefined}>
+                <Button component={RouterLink} to="/login" color="inherit" size="small">
                   Sign in
                 </Button>
                 <Button component={RouterLink} to="/register" variant="outlined" size="small" color="secondary">
@@ -53,11 +53,11 @@ export function CustomerLayout() {
               </>
             )}
             {isAuthenticated && isCustomer && (
-              <Button color="inherit" size="small" onClick={() => logout()} sx={isHome ? { color: 'inherit' } : undefined}>
+              <Button color="inherit" size="small" onClick={() => logout()}>
                 Sign out
               </Button>
             )}
-            <Button component={RouterLink} to="/bulk" color="inherit" size="small" sx={isHome ? { color: 'inherit' } : undefined}>
+            <Button component={RouterLink} to="/bulk" color="inherit" size="small">
               Group travel
             </Button>
             <Button
@@ -65,11 +65,7 @@ export function CustomerLayout() {
               to="/agent"
               variant="outlined"
               size="small"
-              sx={
-                isHome
-                  ? { color: 'inherit', borderColor: 'rgba(255,255,255,0.5)' }
-                  : { color: 'primary.main', borderColor: 'primary.main' }
-              }
+              color="primary"
             >
               Agent
             </Button>
