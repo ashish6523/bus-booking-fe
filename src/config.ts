@@ -16,6 +16,16 @@ function resolveApiBaseUrl(): string {
   if (trimmed === '' || trimmed === SAME_ORIGIN_SENTINEL) {
     return ''
   }
+  // HTTPS sites cannot call `http://` APIs (mixed content). Use same-origin `/api/*`
+  // so Vercel rewrites (vercel.json) can reach the backend — even if the build still
+  // has `VITE_API_BASE_URL=http://...` by mistake.
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    trimmed.startsWith('http://')
+  ) {
+    return ''
+  }
   return trimmed
 }
 
